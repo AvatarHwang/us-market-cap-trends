@@ -160,6 +160,19 @@ const App = () => {
     return [...STOCKS].sort((a, b) => latestData[b.symbol + suffix] - latestData[a.symbol + suffix]);
   }, [latestData, selectedMetric]);
 
+  const handleDownload = () => {
+    if (window.convertDataToCSV) {
+      const csvStr = window.convertDataToCSV(chartData, METRICS, selectedMetric);
+      const blob = new Blob([csvStr], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `market_data_${selectedMetric}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+  };
+
   return (
     <div className="app-container">
       <header>
@@ -168,6 +181,21 @@ const App = () => {
           <p className="subtitle">Historical Financial Trends • Jan 2023 - Mar 2026</p>
         </div>
         <div style={{ display: 'flex', gap: '10px' }}>
+             <button style={{
+                 background: 'rgba(16, 185, 129, 0.2)',
+                 border: '1px solid rgba(16, 185, 129, 0.5)',
+                 color: '#fff',
+                 padding: '8px 16px',
+                 borderRadius: '8px',
+                 cursor: 'pointer',
+                 fontWeight: 500,
+                 transition: 'all 0.2s',
+                 display: 'flex',
+                 alignItems: 'center',
+                 gap: '6px'
+             }} onClick={handleDownload}>
+                 <i data-lucide="download" style={{ width: '16px', height: '16px' }}></i> Export CSV
+             </button>
              <button style={{
                  background: 'rgba(59, 130, 246, 0.2)',
                  border: '1px solid rgba(59, 130, 246, 0.5)',
